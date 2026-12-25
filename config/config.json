@@ -1,3 +1,4 @@
 {
-  "server_url": "https://szmgames.msgroup135.com/chaos_tower/api.php"
+  "server_url": "https://szmgames.msgroup135.com/chaos_tower/api.php",
+  "challenge_url": "https://szmgames.github.io/chaostower/challenge.html"
 }
