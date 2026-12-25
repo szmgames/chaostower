@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="Chaos Tower challenge">
+<meta property="og:description" content="Same tower, one score to beat. Can you do it?">
+<title>Chaos Tower challenge</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.2rem;
+  font-family: system-ui, sans-serif; color: #fff; text-align: center; background: linear-gradient(#2b1b4f, #ff7e67); }
+main { width: 100%; max-width: 26rem; background: rgba(29, 21, 51, .92); border-radius: 1.6rem; padding: 1.8rem 1.4rem; }
+h1 { margin: 0 0 .8rem; font-size: 2rem; color: #ffd93d; }
+p { line-height: 1.5; margin: .8rem 0; }
+#code { font-size: 1.6rem; font-weight: 700; letter-spacing: .04em; user-select: all; }
+a, button { display: block; width: 100%; margin: .8rem 0 0; padding: 1rem; border: 0; border-radius: 1rem; font: inherit;
+  font-weight: 700; font-size: 1.15rem; color: #fff; text-decoration: none; cursor: pointer; background: #7c83fd; }
+#open { background: #ff5d8f; }
+[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+<h1>Chaos Tower</h1>
+<p id="text"></p>
+<p id="code"></p>
+<a id="open" hidden></a>
+<button id="copy" hidden></button>
+<a id="store"></a>
+<p id="how"></p>
+</main>
+<script>
+// The code is after the # in the address, so it never reaches any server.
+const TEXTS = {
+  en: ["A friend challenges you! Same tower, same objects: beat %s points.", "Open in the game", "Copy the code", "Copied!", "Get the game", "In the game: Friends > Play a challenge.", "This link is not complete. Ask your friend to send it again."],
+  fr: ["Un ami te lance un défi ! Même tour, mêmes objets : bats %s points.", "Ouvrir dans le jeu", "Copier le code", "Copié !", "Télécharger le jeu", "Dans le jeu : Amis > Jouer un défi.", "Ce lien est incomplet. Demande à ton ami de le renvoyer."],
+  es: ["¡Un amigo te desafía! Misma torre, mismos objetos: supera %s puntos.", "Abrir en el juego", "Copiar el código", "¡Copiado!", "Descargar el juego", "En el juego: Amigos > Jugar un desafío.", "Este enlace está incompleto. Pide a tu amigo que lo envíe otra vez."],
+  pt: ["Um amigo desafiou você! Mesma torre, mesmos objetos: passe de %s pontos.", "Abrir no jogo", "Copiar o código", "Copiado!", "Baixar o jogo", "No jogo: Amigos > Jogar um desafio.", "Este link está incompleto. Peça para seu amigo enviar de novo."],
+  de: ["Ein Freund fordert dich heraus! Gleicher Turm, gleiche Objekte: Schlage %s Punkte.", "Im Spiel öffnen", "Code kopieren", "Kopiert!", "Spiel laden", "Im Spiel: Freunde > Herausforderung spielen.", "Dieser Link ist unvollständig. Bitte deinen Freund, ihn noch einmal zu senden."]
+};
+const APP = "com.szmgames.chaostower";
+const STORE = "https://play.google.com/store/apps/details?id=" + APP;
+const lang = (navigator.language || "en").slice(0, 2);
+const t = TEXTS[lang] || TEXTS.en;
+document.documentElement.lang = TEXTS[lang] ? lang : "en";
+const el = id => document.getElementById(id);
+
+function show() {
+  const code = decodeURIComponent(location.hash.slice(1)).toUpperCase();
+  const ok = /^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){2}$/.test(code);
+  el("store").textContent = t[4];
+  el("store").href = STORE;
+  el("open").hidden = !ok || !/Android/i.test(navigator.userAgent);
+  el("copy").hidden = !ok;
+  el("code").textContent = ok ? code : "";
+  el("how").textContent = ok ? t[5] : "";
+  if (!ok) { el("text").textContent = t[6]; return; }
+  // Same layout as src/data/challenge.gd: seed 32 | score 20 | mode 3 | check 5.
+  let value = 0n;
+  for (const ch of code.replace(/-/g, "")) value = value * 32n + BigInt("0123456789ABCDEFGHJKMNPQRSTVWXYZ".indexOf(ch));
+  el("text").textContent = t[0].replace("%s", ((value >> 8n) & 0xFFFFFn).toString());
+  el("open").textContent = t[1];
+  el("open").href = "intent://challenge/" + code + "#Intent;scheme=chaostower;package=" + APP +
+    ";S.browser_fallback_url=" + encodeURIComponent(STORE) + ";end";
+  el("copy").textContent = t[2];
+  el("copy").onclick = () => navigator.clipboard.writeText(code).then(() => { el("copy").textContent = t[3]; });
+}
+addEventListener("hashchange", show);
+show();
+</script>
+</body>
+</html>
